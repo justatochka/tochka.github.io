@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To4ka</title>
+    <!-- Шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik+Glitch&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ================= ОСНОВА ================= */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: white;
+            font-family: 'Teko', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            /* ЗАПРЕТ ВЫДЕЛЕНИЯ ТЕКСТА */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* ================= ЖИВОЙ КОСМОС ================= */
+        .nebula-layer {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, #1b0c2e 0%, #0a0a1a 40%, #000000 80%);
+            animation: nebula-move 20s infinite alternate ease-in-out;
+            z-index: -2;
+            opacity: 0.9;
+        }
+
+        .fog-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(20, 0, 50, 0.2) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .stars-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: var(--opacity);
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        @keyframes nebula-move {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(-2%, -2%) scale(1.05);
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.2;
+            }
+
+            50% {
+                opacity: 1;
+                box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+            }
+        }
+
+        /* ================= ИНТЕРФЕЙС ================= */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0,0,0,0) 50%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none;
+            z-index: 9;
+        }
+
+        /* ЗАГОЛОВОК */
+        .main-title {
+            font-family: 'Rubik Glitch', cursive;
+            font-size: 12rem;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 5;
+            margin: 0;
+            line-height: 1;
+            cursor: default;
+            color: rgba(240, 240, 255, 0.95);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.6), 0 0 30px rgba(100, 50, 255, 0.5), 0 0 60px rgba(0, 200, 255, 0.3);
+            /* Для выравнивания спанов */
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Контейнер для каждой буквы и её цифры */
+        .char-box {
+            position: relative;
+            display: inline-block;
+        }
+
+            /* Стили для цифр сверху */
+            .char-box::before {
+                content: attr(data-hint);
+                position: absolute;
+                top: 20px; /* Позиция над буквой */
+                left: 50%;
+                transform: translateX(-50%);
+                font-family: 'Teko', sans-serif;
+                font-size: 3rem; /* Средний размер */
+                color: #888; /* Серый цвет */
+                opacity: 0.6; /* Средняя прозрачность */
+                text-shadow: none; /* Убираем свечение */
+                pointer-events: none;
+            }
+
+        .highlight {
+            color: #ff0055;
+            text-shadow: 0 0 15px #ff0055, 0 0 40px #ff0055, 0 0 80px rgba(255, 0, 85, 0.6);
+            position: relative;
+            z-index: 6;
+        }
+
+        .glitch {
+            position: relative;
+        }
+
+            .glitch::before, .glitch::after {
+                content: attr(data-text);
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.7);
+                pointer-events: none; /* Чтобы не мешать выделению и кликам */
+            }
+
+            .glitch::before {
+                left: 3px;
+                text-shadow: -2px 0 #ff0055;
+                clip: rect(24px, 1200px, 90px, 0);
+                animation: glitch-anim-2 3s infinite linear alternate-reverse;
+            }
+
+            .glitch::after {
+                left: -3px;
+                text-shadow: -2px 0 #00ffff;
+                clip: rect(85px, 1200px, 140px, 0);
+                animation: glitch-anim 2.5s infinite linear alternate-reverse;
+            }
+
+        @keyframes glitch-anim {
+            0% {
+                clip: rect(10px, 9999px, 30px, 0);
+            }
+
+            20% {
+                clip: rect(100px, 9999px, 120px, 0);
+            }
+
+            40% {
+                clip: rect(20px, 9999px, 130px, 0);
+            }
+
+            60% {
+                clip: rect(60px, 9999px, 80px, 0);
+            }
+
+            80% {
+                clip: rect(40px, 9999px, 60px, 0);
+            }
+
+            100% {
+                clip: rect(110px, 9999px, 20px, 0);
+            }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% {
+                clip: rect(80px, 9999px, 100px, 0);
+            }
+
+            20% {
+                clip: rect(20px, 9999px, 40px, 0);
+            }
+
+            40% {
+                clip: rect(120px, 9999px, 140px, 0);
+            }
+
+            60% {
+                clip: rect(50px, 9999px, 70px, 0);
+            }
+
+            80% {
+                clip: rect(100px, 9999px, 120px, 0);
+            }
+
+            100% {
+                clip: rect(40px, 9999px, 60px, 0);
+            }
+        }
+
+        .icons {
+            margin-top: 30px;
+            display: flex;
+            gap: 40px;
+            z-index: 5;
+        }
+
+            .icons a {
+                color: white;
+                font-size: 3rem;
+                text-decoration: none;
+                transition: transform 0.2s, color 0.2s;
+                text-shadow: 0 0 15px rgba(255,255,255,0.5);
+            }
+
+                .icons a:hover {
+                    transform: scale(1.2);
+                    color: #ff0055;
+                }
+
+        .banned-btn {
+            margin-top: 50px;
+            background-color: rgba(20, 80, 40, 0.8);
+            border: 3px solid #2ecc71;
+            color: white;
+            font-family: 'Rubik Glitch', cursive;
+            font-size: 3.5rem;
+            padding: 15px 60px;
+            cursor: pointer;
+            box-shadow: 0 0 20px #2ecc71;
+            z-index: 5;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+            .banned-btn:hover {
+                background-color: #2ecc71;
+                color: black;
+                box-shadow: 0 0 40px #2ecc71;
+            }
+
+        .footer-note {
+            position: absolute;
+            bottom: 10px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 5;
+            font-family: sans-serif;
+        }
+
+        .killfeed-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .kill-card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #080808;
+            border: 3px solid #cc0000;
+            border-radius: 0px;
+            padding: 0 15px;
+            height: 70px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.9);
+            opacity: 0;
+            transform: translateX(50px);
+            animation: slideIn 0.15s forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+
+        .killer-name {
+            color: #ffcc00;
+            font-size: 42px;
+            text-shadow: 3px 3px 0px #000;
+            font-weight: 700;
+            line-height: 1;
+            margin-top: 4px;
+        }
+
+        .victim-name {
+            color: #6699ff;
+            font-size: 42px;
+            text-shadow: 3px 3px 0px #000;
+            font-weight: 700;
+            line-height: 1;
+            margin-top: 4px;
+        }
+
+        .images-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 15px;
+            gap: 10px;
+        }
+
+        .icon-img {
+            height: 55px;
+            width: auto;
+            mix-blend-mode: screen;
+            filter: grayscale(100%) contrast(1.3) brightness(2.5);
+        }
+
+        .awp-img {
+            height: 60px;
+            transform: scale(1.4);
+            margin-right: 5px;
+        }
+
+        /* ================= ПАСХАЛКА ================= */
+        .easter-egg-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            animation: fadeIn 0.5s;
+        }
+
+        .easter-egg-img {
+            max-width: 90%;
+            max-height: 90%;
+            border: 5px solid #ff0055;
+            box-shadow: 0 0 50px #ff0055;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 5rem;
+            }
+
+            .killfeed-container {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nebula-layer"></div>
+    <div class="fog-overlay"></div>
+    <div class="stars-container" id="stars"></div>
+    <div class="crt-overlay"></div>
+    <div class="vignette"></div>
+
+    <div class="killfeed-container" id="killfeed"></div>
+
+    <!-- Основной заголовок с цифрами над буквами -->
+    <h1 class="main-title glitch" data-text="To4ka">
+        <span class="char-box" data-hint="1">T</span>
+        <span class="char-box" data-hint="5">o</span>
+        <span class="char-box highlight" data-hint="4">4</span>
+        <span class="char-box" data-hint="2">k</span>
+        <span class="char-box" data-hint="3">a</span>
+    </h1>
+
+    <div class="icons">
+        <a href="https://steamcommunity.com/profiles/76561199486548812/" target="_blank"><i class="fa-brands fa-steam"></i></a>
+        <a href="https://t.me/apelsintgd" target="_blank"><i class="fa-brands fa-telegram"></i></a>
+        <a href="https://discord.com/users/1297847384700747807" target="_blank"><i class="fa-brands fa-discord"></i></a>
+    </div>
+
+    <button class="banned-btn" onclick="window.location.href='https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1'">
+        BANNED!
+    </button>
+
+    <div class="footer-note">кого забыл добавить - писать в дс</div>
+
+    <!-- Контейнер для Пасхалки -->
+    <div id="easterEgg" class="easter-egg-overlay" onclick="closeEasterEgg()">
+        <img src="https://avatars.mds.yandex.net/i?id=ff9d8190d5b2863ff9b0171f0dd5dc36_l-4842027-images-thumbs&n=13" class="easter-egg-img" alt="Secret">
+    </div>
+
+    <script>
+        // === ПАСХАЛКА TKA4O ===
+        const secretCode = ['t', 'k', 'a', '4', 'o'];
+        let inputBuffer = [];
+        const easterEggOverlay = document.getElementById('easterEgg');
+
+        document.addEventListener('keydown', (e) => {
+            inputBuffer.push(e.key.toLowerCase());
+            if (inputBuffer.length > secretCode.length) {
+                inputBuffer.shift();
+            }
+            if (JSON.stringify(inputBuffer) === JSON.stringify(secretCode)) {
+                easterEggOverlay.style.display = 'flex';
+                inputBuffer = [];
+            }
+        });
+
+        function closeEasterEgg() {
+            easterEggOverlay.style.display = 'none';
+        }
+
+        // === ЗВЕЗДЫ ===
+        const starsContainer = document.getElementById('stars');
+        const starCount = 250;
+        const starData = [];
+
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const xPercent = Math.random() * 100;
+            const yPercent = Math.random() * 100;
+            const size = Math.random() * 2 + 1;
+            const duration = Math.random() * 3 + 2;
+            const delay = Math.random() * 5;
+
+            star.style.left = `${xPercent}%`;
+            star.style.top = `${yPercent}%`;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.setProperty('--duration', `${duration}s`);
+            star.style.setProperty('--opacity', Math.random());
+            star.style.animationDelay = `${delay}s`;
+            starsContainer.appendChild(star);
+
+            starData.push({
+                element: star,
+                xPercent: xPercent,
+                yPercent: yPercent
+            });
+        }
+
+        function animateStars() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const repelRadius = 350;
+
+            starData.forEach(p => {
+                const starX = (p.xPercent / 100) * w;
+                const starY = (p.yPercent / 100) * h;
+                const dx = starX - mouseX;
+                const dy = starY - mouseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                let tx = 0;
+                let ty = 0;
+
+                if (dist < repelRadius) {
+                    const force = (repelRadius - dist) / repelRadius;
+                    const angle = Math.atan2(dy, dx);
+                    const moveDist = force * 150;
+                    tx = Math.cos(angle) * moveDist;
+                    ty = Math.sin(angle) * moveDist;
+                }
+                p.element.style.transform = `translate(${tx}px, ${ty}px)`;
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // === KILLFEED ===
+        const killfeedContainer = document.getElementById('killfeed');
+        const victims = [
+            "belq", "Danbanan", "Twilight Replica", "666", "senko", "EVI",
+            "barash022", "_Rayzi", "MegicUnior", "OkImFinee", "Chumik_LOL",
+            "Volatile", "kurkuma_BB2", "ioan", "MoonKycb", "manisule",
+            "morb", "FVD", "Gorsling", "houseborn", "Taloram", "briz",
+            "Doctor", "FinderFin", "MirkPts", "baber", "Superhoho", "TesoN",
+            "BLOOD REAPER", "Boget", "Zollor", "71tokyo17", "pypa",
+            "artemus14", "karalik"
+        ];
+        let victimIndex = 0;
+        const awpUrl = "https://i.ytimg.com/vi/kGNeuL7_iEQ/maxresdefault.jpg";
+        const headshotUrl = "https://yt3.googleusercontent.com/ytc/AIdro_lkL5bI9n_cZDzSLHhtQD5p4-Jl-Yjs0TEzAMwZQh1jdQ=s900-c-k-c0x00ffffff-no-rj";
+
+        function createKill() {
+            const currentVictim = victims[victimIndex];
+            const killCard = document.createElement('div');
+            killCard.className = 'kill-card';
+            killCard.innerHTML = `
+                    <span class="killer-name">To4ka</span>
+                    <div class="images-wrapper">
+                        <img src="${awpUrl}" class="icon-img awp-img" alt="AWP">
+                        <img src="${headshotUrl}" class="icon-img" alt="HS">
+                    </div>
+                    <span class="victim-name">${currentVictim}</span>
+                `;
+            killfeedContainer.appendChild(killCard);
+            if (killfeedContainer.children.length > 6) { killfeedContainer.removeChild(killfeedContainer.firstChild); }
+            victimIndex++; if (victimIndex >= victims.length) { victimIndex = 0; }
+            setTimeout(() => {
+                killCard.style.animation = "fadeOut 0.3s forwards";
+                setTimeout(() => killCard.remove(), 300);
+            }, 3000);
+        }
+        function startKillfeed() {
+            createKill();
+            const randomInterval = Math.floor(Math.random() * 600) + 200;
+            setTimeout(startKillfeed, randomInterval);
+        }
+        startKillfeed();
+    </script>
+</body>
+</html>
